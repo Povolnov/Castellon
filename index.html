@@ -93,7 +93,7 @@ li .ln{white-space:nowrap;text-align:right;color:var(--muted);font-size:.9rem}
 <h2>Aviso</h2>
 <p>Aplicación no oficial, sin vínculo con Renfe ni con el Ayuntamiento de Castelló. No muestra retrasos ni cancelaciones en tiempo real. Compruébalo en Renfe antes de viajar.</p>
 <h2>Privacidad</h2>
-<p>La app no guarda ningún dato tuyo y no cuenta visitas. Tu ubicación se usa solo en tu teléfono para calcular el tiempo a pie. Si pulsas «Cómo llegar», tu posición se envía a Google Maps para trazar la ruta. La tipografía se carga desde Google Fonts.</p>
+<p>La app solo cuenta visitas de forma anónima (un identificador aleatorio del dispositivo, sin nombre ni datos personales) para saber cuánta gente la usa. Tu ubicación se usa solo en tu teléfono para calcular el tiempo a pie. Si pulsas «Cómo llegar», tu posición se envía a Google Maps para trazar la ruta. La tipografía se carga desde Google Fonts.</p>
 <h2>Créditos</h2>
 <p>Horarios de tren: <a href="https://data.renfe.com/" target="_blank" rel="noopener">Renfe Data</a>, CC BY 4.0.</p>
 <p class="copy">© International Digital Asset Association (IDAA)</p>
@@ -168,6 +168,8 @@ $("loc").onclick=locate;
 $("margin").value=String(S.margin);$("margin").onchange=e=>{S.margin=+e.target.value;store.set("margin",String(S.margin));render()};
 $("infoBtn").onclick=()=>{const i=$("info");i.hidden=!i.hidden;$("infoBtn").setAttribute("aria-expanded",String(!i.hidden));if(!i.hidden)i.scrollIntoView({behavior:"smooth",block:"start"})};
 const openMode=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"app":"web";
+const LOG_URL="https://autobus-visits.povolnov.workers.dev/";function deviceId(){let id=store.get("device");if(!id&&crypto.randomUUID){id=crypto.randomUUID();store.set("device",id)}return id||""}
+fetch(LOG_URL+"?app=castellon&mode="+openMode,{method:"POST",mode:"cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:deviceId()}).catch(()=>{});
 let installEvent=null;
 function setupInstall(){const box=$("install"),text=$("instT"),btn=$("instB"),chrome=$("instC"),ua=navigator.userAgent;chrome.hidden=true;
   if(openMode==="app"||store.get("installHidden")){box.hidden=true;return}

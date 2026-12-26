@@ -120,9 +120,9 @@ function departures(){
   for(const t of D.trains){
     const k=t.s.findIndex(x=>x[0]===D.home);
     if(k<0||k>=t.s.length-1)continue;
-    const last=t.s[t.s.length-1],lc=D.stations[last[0]];
-    if(!lc||!home)continue;
-    const dir=lc[0]<home[0]?"s":"n";
+    const last=t.s[t.s.length-1],nc=D.stations[t.s[k+1][0]];
+    if(!nc||!home)continue;
+    const dir=nc[0]<home[0]?"s":"n";
     if(dir!==S.dir)continue;
     for(let i=Math.max(0,di-1);i<=di+2&&i<t.m.length;i++){
       if(t.m[i]!=="1")continue;

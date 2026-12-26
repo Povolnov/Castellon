@@ -1,0 +1,131 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d3e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><title>Tren Castelló</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Golos+Text:wght@400;500;600;800&display=swap">
+<style>
+:root{--bg:#e9efec;--strong:#000;--surface:#fff;--fg:#14282a;--muted:#55686a;--line:#cbd7d3;--board:#0f3d3e;--board-fg:#f3f7f4;--board-muted:#a9c4bf;--amber:#ffc247;--accent:#0b6b62;--warn:#8f4a00;--warn-bg:#fdf0dc;
+--display:"Oswald","Arial Narrow",Impact,sans-serif;--body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1718;--strong:#fff;--surface:#172426;--fg:#e8f0ee;--muted:#9db0ad;--line:#2b3c3e;--board:#123f40;--accent:#5fd0c2;--warn:#ffc98a;--warn-bg:#35270f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1rem/1.45 var(--body);padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:30rem;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button,a.btn{font:inherit;cursor:pointer;border-radius:10px;min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:8px 14px;text-align:center;border:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1{margin:0;font:600 clamp(1.3rem,6vw,1.7rem)/1.15 var(--display);letter-spacing:.01em}
+.gift{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs button{background:var(--surface);color:var(--fg);border:1px solid var(--line);font-weight:500;flex-direction:column;gap:0;line-height:1.2}
+.tabs button small{color:var(--muted);font-weight:400;font-size:.8rem}
+.tabs button[aria-pressed=true]{background:var(--board);border-color:var(--board);color:var(--amber)}
+.tabs button[aria-pressed=true] small{color:var(--board-muted)}
+.board{background:var(--board);color:var(--board-fg);border-radius:14px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+.lab{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--board-muted)}
+.timerow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.time{font:600 clamp(3.8rem,20vw,6rem)/1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums}
+.chip{font:600 1.5rem/1.05 var(--display);border:2px solid var(--board-muted);border-radius:8px;padding:6px 10px;text-align:center;max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go{font:500 1.45rem/1.2 var(--display);margin-top:6px}
+.detail{color:var(--board-muted);font-size:.95rem}
+.run{color:var(--amber);font-size:.95rem;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{background:var(--accent);color:var(--bg);font-weight:600}
+.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)!important;font-weight:500}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.92rem}
+h2{margin:6px 0 0;font:500 1.1rem/1.2 var(--display);letter-spacing:.02em}
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+li:first-child{border-top:0}
+li b{font:500 1.25rem/1 var(--display)}
+li .st{grid-column:2/-1;color:var(--muted);font-size:.84rem}
+li.miss{opacity:.55}
+li.cur{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+li .ln{white-space:nowrap;text-align:right;color:var(--muted);font-size:.9rem}
+.foot{color:var(--muted);font-size:.85rem;text-align:center}
+.foot a{color:var(--accent)}
+</style></head><body><main>
+<header><h1>Tren Castelló</h1><p class="gift">Próximos trenes desde la estación de Castelló de la Plana.</p></header>
+<div class="tabs" role="group" aria-label="Dirección">
+<button type="button" id="dS" aria-pressed="true">Hacia Valencia<small>València y el sur</small></button>
+<button type="button" id="dN" aria-pressed="false">Hacia el norte<small>Vinaròs, Tarragona, Barcelona</small></button>
+</div>
+<div id="warn" class="note" hidden></div>
+<section class="board" aria-live="polite">
+<div class="lab" id="lab">Próximo tren</div>
+<div class="timerow"><div class="time" id="time">--:--</div><div class="chip" id="chip"></div></div>
+<div class="go" id="go"></div>
+<div class="detail" id="detail"></div>
+<div class="run" id="run"></div>
+</section>
+<div class="actions">
+<button type="button" class="ghost" id="loc">Usar mi ubicación</button>
+<a class="btn primary" id="maps" target="_blank" rel="noopener">Cómo llegar a la estación</a>
+</div>
+<h2>Siguientes salidas</h2>
+<ul id="list"></ul>
+<p class="foot" id="foot"></p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S={dir:store.get("dir")==="n"?"n":"s",pos:null,data:null,err:""};
+const MAD=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function madrid(){const p={};for(const x of MAD.formatToParts(new Date()))p[x.type]=x.value;return{y:+p.year,m:+p.month,d:+p.day,min:(+p.hour)*60+(+p.minute)}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const toMin=h=>{const[a,b]=h.split(":");return(+a)*60+(+b)};
+const fmt=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+const dist=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const walkMin=()=>{const h=S.data&&S.data.stations[S.data.home];return S.pos&&h?Math.max(1,Math.ceil(dist([S.pos.lat,S.pos.lng],h)*1.3/75)):0};
+function departures(){
+  const D=S.data;if(!D||!D.home)return[];
+  const home=D.stations[D.home],n=madrid(),base=D.base.split("-").map(Number);
+  const di=Math.round((Date.UTC(n.y,n.m-1,n.d)-Date.UTC(base[0],base[1]-1,base[2]))/864e5);
+  const out=[];
+  for(const t of D.trains){
+    const k=t.s.findIndex(x=>x[0]===D.home);
+    if(k<0||k>=t.s.length-1)continue;
+    const last=t.s[t.s.length-1],lc=D.stations[last[0]];
+    if(!lc||!home)continue;
+    const dir=lc[0]<home[0]?"s":"n";
+    if(dir!==S.dir)continue;
+    for(let i=Math.max(0,di-1);i<=di+2&&i<t.m.length;i++){
+      if(t.m[i]!=="1")continue;
+      const delta=(i-di)*1440+toMin(t.s[k][1])-n.min;
+      if(delta>=0&&delta<=1440)out.push({delta,dep:toMin(t.s[k][1]),n:t.n,l:t.l||"",to:last[0],arr:toMin(last[1]),via:t.s.slice(k+1,-1).map(x=>x[0])});
+    }
+  }
+  return out.sort((a,b)=>a.delta-b.delta);
+}
+function render(){
+  $("dS").setAttribute("aria-pressed",S.dir==="s");$("dN").setAttribute("aria-pressed",S.dir==="n");
+  const w=$("warn"),D=S.data;
+  if(S.err){w.hidden=false;w.textContent=S.err}else if(!D){w.hidden=false;w.textContent="Cargando horarios…"}else w.hidden=true;
+  const home=D&&D.stations&&D.stations[D.home];
+  const dest=home?`${home[0]},${home[1]}`:"Estación de tren Castelló de la Plana";
+  $("maps").href="https://www.google.com/maps/dir/?api=1"+(S.pos?`&origin=${S.pos.lat},${S.pos.lng}`:"")+`&destination=${encodeURIComponent(dest)}&travelmode=walking`;
+  const list=departures(),wk=walkMin();
+  const first=list.findIndex(d=>d.delta>=wk);
+  const cur=first>=0?list[first]:null;
+  if(cur){
+    $("time").textContent=fmt(cur.dep);
+    $("chip").textContent=cur.l||"Tren";
+    $("go").textContent="→ "+cur.to;
+    $("detail").textContent=`Llega a las ${fmt(cur.arr)}`+(cur.n?` · tren ${cur.n}`:"")+(cur.via.length?" · pasa por "+cur.via.slice(0,3).join(", "):"");
+    $("run").textContent=cur.delta<60?`Sale en ${cur.delta} min`:`Sale en ${Math.floor(cur.delta/60)} h ${cur.delta%60} min`;
+    if(wk)$("run").textContent+=` · sal de casa en ${Math.max(0,cur.delta-wk)} min (a pie ${wk} min)`;
+    else $("run").textContent+=" · activa la ubicación para saber cuándo salir";
+  }else{
+    $("time").textContent="--:--";$("chip").textContent="";$("go").textContent=D?"No hay más trenes en las próximas 24 h":"";
+    $("detail").textContent="";$("run").textContent="";
+  }
+  $("list").innerHTML=list.slice(0,8).map((d,i)=>`<li class="${d.delta<wk?"miss":""}${i===first?" cur":""}"><b>${fmt(d.dep)}</b><span>${esc(d.to)}</span><span class="ln">${esc(d.l||"")}</span><span class="st">llega a las ${fmt(d.arr)}${d.delta<wk?" · no llegas a pie":""}</span></li>`).join("");
+  $("foot").innerHTML=(D?`Horarios actualizados el ${D.updated}. `:"")+"Aplicación no oficial, gratuita y sin publicidad. Datos: Renfe Data (CC BY 4.0). Comprueba siempre los avisos de Renfe.";
+}
+function locate(){
+  if(!navigator.geolocation){S.err="Tu navegador no permite usar la ubicación.";render();return}
+  navigator.geolocation.getCurrentPosition(p=>{S.pos={lat:p.coords.latitude,lng:p.coords.longitude};S.err="";render()},()=>{S.err="No se pudo obtener tu ubicación. Puedes seguir usando la app sin ella.";render()},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+$("dS").onclick=()=>{S.dir="s";store.set("dir","s");render()};
+$("dN").onclick=()=>{S.dir="n";store.set("dir","n");render()};
+$("loc").onclick=locate;
+fetch("trains.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{S.data=j;render()}).catch(()=>{S.err="Los horarios todavía no están disponibles. Vuelve a intentarlo más tarde.";render()});
+render();setInterval(render,20000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
